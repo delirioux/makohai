@@ -1,3 +1,9 @@
+Makohai 1.5.1: faster knobs.
+
+Faster knobs: a quick turn goes up to eight times as far on wide values (the tempo, percentages, MELODY);
+a slow turn is a step a click as ever. Styles, sounds and other lists stay a step a click at any speed.
+SEL held while turning is ten steps a click, as before.
+
 Makohai 1.5: hints on the screen.
 
 - SEL held on its own names what it does with the other buttons, on the desk and in EDIT.

@@ -98,6 +98,9 @@ static volatile int32_t key_off;    /* the key: semitones from D, -6..5 (the ket
 #include "makohai_synth.c"
 #include "makohai_music.c"
 #include "makohai_ui.c"
+#ifdef DINGHY_WEB
+static uint32_t web_bpm_now(void) { return (uint32_t)seq_bpm; }
+#endif
 
 #ifdef DINGHY_HOST
 static void makohai_host_stats(void)            /* host mode: the audio interrupt's worst time and the frames drawn */

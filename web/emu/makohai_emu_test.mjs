@@ -28,6 +28,19 @@ ex.web_keys(1 << 7); run(300);                    // C4 held
 if (!(ex.web_lit_keys() >> 7 & 1)) fail("a held key is not lit");
 ex.web_keys(0); run(300);
 press("PLAY");
+// SELECT, the tempo: a slow turn a step a detent, a fast one further, the other way a step again
+const turn = (n, ms) => { for (let i = 0; i < Math.abs(n); i++) { ex.web_enc(0, Math.sign(n)); run(ms); } };
+turn(-60, 11); run(500);
+let was = ex.web_bpm();
+turn(8, 100);
+if (ex.web_bpm() !== was + 8) fail(`8 slow detents: ${was} -> ${ex.web_bpm()}`);
+run(500); was = ex.web_bpm();
+turn(8, 11);
+const fast = ex.web_bpm();
+if (fast < was + 20) fail(`8 fast detents: ${was} -> ${fast}`);
+turn(-1, 11);
+if (ex.web_bpm() !== fast - 1) fail(`the other way: ${fast} -> ${ex.web_bpm()}`);
+console.log(`knobs: 8 fast detents ${was} -> ${fast} BPM`);
 const t = ex.web_now_ms();
 console.log(`ok: quiet ${quiet.toFixed(4)}, playing ${playing.toFixed(3)} rms, ${ex.web_screen_draws()} screen draws, device time ${t} ms`);
 if (ppm) {

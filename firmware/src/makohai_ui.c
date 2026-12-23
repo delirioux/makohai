@@ -17,6 +17,7 @@
 
 #define RGBC(h) RGB(((h) >> 16) & 255, ((h) >> 8) & 255, (h) & 255)
 #define SW(c) ((uint16_t)(((c) >> 8) | ((c) << 8)))
+#include "knob_accel.h"
 static const uint16_t LCOL[NLANE] = {RGBC(0x5fe3e8), RGBC(0xb49bff), RGBC(0xffb04a), RGBC(0xf0e07a), RGBC(0xff7a9a), RGBC(0x7ee88c)};
 static const char *const LNAME[NLANE] = {"LEAD", "PAD", "BASS", "DRUMS", "SFX", "ARP"};
 static const uint8_t LROW[NLANE] = {L_LEAD, L_ARP, L_PAD, L_BASS, L_DRUMS, L_SFX};   /* top to bottom on the screen */
@@ -2107,8 +2108,19 @@ static void keys_play(uint32_t pressed, uint32_t released, int sel_held_now)
         }
     }
 }
+/* how many steps a knob's value has from end to end (0: a list, a switch), for the faster turns (knob_accel.h) */
+static int32_t turn_steps(turn_fn t)
+{
+    static const turn_fn PCT[] = {t_dens, t_res, t_bright, t_drive, t_send, t_mut, t_vary, t_level, t_vibr, t_trem, t_gate, t_swing,
+                                  t_apan, t_slide, t_rtg, t_crush, t_echo, t_energy, t_space, t_mel, t_rhy, t_pit, t_chg, t_aglide};
+    uint32_t i;
+    if (t == t_filt || t == t_porta || t == t_pan) return 200;
+    for (i = 0; i < sizeof PCT / sizeof PCT[0]; i++) if (PCT[i] == t) return 100;
+    return 0;
+}
 static void input(void)
 {
+    static knob_accel_t acc[7];
     uint32_t rel, b = fm1_input_edges(&rel), keys = fm1_input_note_edges(), now = fm1_in.notes;
     int32_t e, k, held = (fm1_in.buttons >> BTN_SEL) & 1u;
     static uint32_t keys_was;
@@ -2116,7 +2128,7 @@ static void input(void)
         int32_t d = fm1_enc_take((uint32_t)e);
         if (!d) continue;
         if (held) d *= 10;
-        if (e == ENC_SELECT) { set_bpm(seq_bpm + d); area_dirty = 1; continue; }              /* SELECT: tempo */
+        if (e == ENC_SELECT) { set_bpm(seq_bpm + (held ? d : knob_accel(&acc[e], fm1_ms, d, 140))); area_dirty = 1; continue; }              /* SELECT: tempo */
         if (demo_on && (e == ENC_PRESETS || e == ENC_ALGORITHM)) { demo_turn(e, d); continue; }   /* DEMO: the picture, the cuts */
         if (e == ENC_ALGORITHM) { int32_t r = 0; while (LROW[r] != sel) r++; set_sel(LROW[fmodp(r + (d > 0 ? 1 : -1), NLANE)]); continue; }   /* the lane, in screen order */
         if (e == ENC_PRESETS) {                                         /* the setting in the group */
@@ -2130,7 +2142,7 @@ static void input(void)
             const card_t *C = knob_card(e - ENC_KNOB1, &lane);
             if (!C->name) continue;
             if (lane >= 0) set_sel(lane);                               /* the lane you touch is the lane */
-            C->turn(d);
+            C->turn(held ? d : knob_accel(&acc[e], fm1_ms, d, turn_steps(C->turn)));   /* (SEL held: x10 as it is) */
             last_enc = e; last_enc_ms = fm1_ms;
             area_dirty = 1;
         }

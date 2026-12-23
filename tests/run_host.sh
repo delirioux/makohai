@@ -5,6 +5,8 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p build/host
+cc -std=c11 -O2 -Wall -Wextra -Werror -Ifirmware/src -o build/host/knob_accel_test tests/knob_accel_test.c
+build/host/knob_accel_test
 cc -O2 -Wall -Wno-unused-function -DDINGHY_HOST -DAPP_VER="\"${APP_VER:-dev}\"" -Ifirmware/src -Ifirmware/gen -o build/host/makohai firmware/src/makohai.c
 build/host/makohai build/host/makohai
 python3 - <<'PY'

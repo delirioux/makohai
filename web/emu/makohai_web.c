@@ -235,3 +235,5 @@ EXPORT uint32_t web_dim_keys(void) { return (uint32_t)(web_glow64 >> 14) & ((1u 
 EXPORT uint32_t web_dim_level(void) { return 0; }
 EXPORT uint32_t web_breath_buttons(void) { return 0; }
 EXPORT uint32_t web_breath_keys(void) { return 0; }
+static uint32_t web_bpm_now(void);                               /* (makohai.c: the tempo, for the test) */
+EXPORT uint32_t web_bpm(void) { return web_bpm_now(); }
