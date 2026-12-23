@@ -1,4 +1,7 @@
-Since 1.4:
+Makohai 1.5: hints on the screen.
+
+- SEL held on its own names what it does with the other buttons, on the desk and in EDIT.
+- Going into EDIT says what its buttons do there, the first three times after power-on.
 
 - BACK is on from the start: CRYSTAL behind the screen, the next picture every 8 bars (a saved setting keeps
   yours).

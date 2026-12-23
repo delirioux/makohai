@@ -2135,6 +2135,16 @@ static void input(void)
             area_dirty = 1;
         }
     }
+    {                                                               /* SEL held alone: what it does with the buttons */
+        static uint32_t sel_ms;
+        static int sel_wait;
+        if (b & (1u << BTN_SEL)) { sel_ms = fm1_ms; sel_wait = 1; }
+        if (!held || (b & ~(1u << BTN_SEL)) || keys) sel_wait = 0;
+        if (sel_wait && !setup_on && !demo_on && fm1_ms - sel_ms >= 600u) {
+            sel_wait = 0;
+            toast(edit_on ? "SEL+ EDIT CLEAR REC GRAB LFO NEW" : "SEL+ ENV LOCK  SEQ KEEP TEMPO");
+        }
+    }
     if (b & (1u << BTN_PLAY)) play_button(held);
     {                                                               /* HOME: tap = the PLAY group; hold = SETUP */
         static uint32_t home_ms;
@@ -2151,7 +2161,12 @@ static void input(void)
     else if (b & (1u << BTN_EDIT) && setup_on) { setup_on = 0; area_dirty = 1; }
     else if (b & (1u << BTN_EDIT)) {
         if (held && edit_on) clear_bar_ui();
-        else { edit_on = !edit_on; if (edit_on) edit_enter(); cursor = clampi(cursor, 0, nav_steps(sel) - 1); area_dirty = 1; }
+        else {
+            static uint8_t told;                                    /* the first times in EDIT: what its buttons do there */
+            edit_on = !edit_on;
+            if (edit_on) edit_enter();
+            if (edit_on && told < 3) { told++; toast("EDIT: LFO FILLS  REC RECORDS"); }
+            cursor = clampi(cursor, 0, nav_steps(sel) - 1); area_dirty = 1; }
     }
     if (b & (1u << BTN_SEQ)) {
         if (edit_on) {                                              /* EDIT: copy the COPY lane's pattern into this one */
