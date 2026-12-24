@@ -7,6 +7,7 @@
                                 Felucca's installer does)
   firmware/makohai-VER.fwsc      the package (+ LICENSE, LICENSING.md, LICENSES/: it holds JieLi SDK files under
                                 Apache-2.0, see LICENSING.md)
+  cheatsheet/                 the cheat sheet (docs/cheatsheet.html, a fragment) as a page (fmhub.json's "cheat")
   makohai-logo.png
   try/                          Makohai in the browser (build/makohai_emu, web/emu/makohai_build.sh), when it was built
 
@@ -37,6 +38,22 @@ def strip_module(src):
     """an ES module as plain script, to inline it"""
     src = re.sub(r"^export\s+", "", src, flags=re.M)
     return re.sub(r"^import .*?;\n", "", src, flags=re.M)
+
+
+def cheat(out):
+    """the cheat sheet as a page of its own, with this version on it"""
+    ver = re.search(r'#define MAKOHAI_VERSION "([^"]*)"', (ROOT / "firmware/src/makohai_version.h").read_text(encoding="utf-8"))[1]
+    frag = (ROOT / "docs/cheatsheet.html").read_text(encoding="utf-8")
+    frag, n = re.subn(r"FM-1 · [0-9.]+", f"FM-1 · {ver}", frag)
+    if n != 1:
+        raise SystemExit("docs/cheatsheet.html must have its version (FM-1 · X.Y) once")
+    d = Path(out) / "cheatsheet"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
+        'initial-scale=1"><title>Makohai cheat sheet</title><link rel="icon" href="../makohai-logo.png"></head>'
+        '<body style="margin:0;background:#0C0A0A;display:flex;justify-content:center"><div style="max-width:380px;'
+        'width:100%;box-sizing:border-box;padding:28px 16px 16px">' + frag + "</div></body></html>\n", encoding="utf-8")
 
 
 def main(pkg, version, out):
@@ -79,6 +96,7 @@ def main(pkg, version, out):
     for doc in ("LICENSE", "LICENSING.md"):
         shutil.copy(ROOT / doc, fw / doc)
 
+    cheat(out)
     # the logo, small enough for a page
     Image.open(ROOT / "assets/logo.png").convert("RGB").resize((256, 256), Image.LANCZOS) \
         .save(out / "makohai-logo.png", optimize=True)
