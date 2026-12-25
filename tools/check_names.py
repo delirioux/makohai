@@ -23,6 +23,9 @@ def file_scope_vars(path):
     """names of file-scope variables (static or not) declared at column 0"""
     names = set()
     text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+    # `static struct { ... } name = {..};` over any number of lines: the body out, so that the name is what is read
+    text = re.sub(r"^((?:static|volatile|const)\b[^;{}()=\n]*\b(?:struct|union)\b[^;{}()=\n]*)\{.*?\}(?=\s*[A-Za-z_])",
+                  r"static int", text, flags=re.S | re.M)
     for line in text.splitlines():
         if not re.match(r"(static|volatile|const|unsigned|signed|uint\d+_t|int\d+_t|int|char|short|long)\b", line):
             continue
