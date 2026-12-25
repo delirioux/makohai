@@ -1921,7 +1921,7 @@ static void t_setload(int32_t d)
 static void v_setload(char *o) { s_cat(o, "TURN"); }
 static void t_setstore(int32_t d)
 {
-    char t[32], *o;
+    char t[48], *o;
     if (d <= 0) return;
     state_get(&sets[set_idx]); sets_used |= 1u << set_idx; sets_dirty = 1;
     o = s_cat(t, "SET "); o = s_int(o, set_idx + 1); s_cat(o, seq_playing ? " KEPT: WRITES WHEN YOU STOP" : " STORED"); toast(t);

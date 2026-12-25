@@ -1,3 +1,5 @@
+Makohai 1.5.2: storing a set while the music plays wrote one byte past the end of its message; it no longer does.
+
 Makohai 1.5.1: faster knobs.
 
 Faster knobs: a quick turn goes up to eight times as far on wide values (the tempo, percentages, MELODY);
