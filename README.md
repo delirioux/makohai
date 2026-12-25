@@ -2,6 +2,8 @@
 
 **[Quick cheat sheet](https://delirioux.github.io/makohai/cheatsheet/): every control and what it does.**
 
+**[Makohai button map basic](docs/button-map-basic.png): where each button takes you, on one page.**
+
 <p align="center"><img src="assets/logo.png" width="480" alt="Makohai"></p>
 
 # Makohai
