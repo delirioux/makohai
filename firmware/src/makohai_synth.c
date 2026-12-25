@@ -317,6 +317,7 @@ static int32_t rv_allpass(uint32_t k, int32_t x)
     if (++rv_ai[k] >= LEN[k]) rv_ai[k] = 0;
     return y;
 }
+#include "makohai_master.c"
 static void room(int32_t *out, uint32_t n)
 {
     uint32_t k;
@@ -1342,10 +1343,11 @@ static void app_audio(int32_t *out, uint32_t n)
         }
     }
     room(out, n);
-    for (k = 0; k < 2u * n; k++) {                                           /* a soft knee above -3 dB */
+    mkm_room = (uint8_t)(space < 0 ? 0 : space);
+    mkm_block(out, n);                                                  /* the mix bus and the limiter */
+    for (k = 0; k < 2u * n; k++) {                                           /* what the limiter's attack lets by: a knee above -1.2 dB */
         int32_t s = out[k];
-        if (s > 23000) s = 23000 + ((s - 23000) >> 2); else if (s < -23000) s = -23000 + ((s + 23000) >> 2);
-        if (s > 30000) s = 30000 + ((s - 30000) >> 3); else if (s < -30000) s = -30000 + ((s + 30000) >> 3);   /* and harder */
+        if (s > 28500) s = 28500 + ((s - 28500) >> 3); else if (s < -28500) s = -28500 + ((s + 28500) >> 3);
         out[k] = s;
         if ((s < 0 ? -s : s) > out_pk[k & 1u]) out_pk[k & 1u] = s < 0 ? -s : s;
     }

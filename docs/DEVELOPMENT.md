@@ -43,6 +43,7 @@ stand-in.
 | --- | --- |
 | `firmware/src/makohai.c` | the app's shared state (lanes, effects, the clock), includes the parts below |
 | `firmware/src/makohai_synth.c` | the audio interrupt: FM voices (patches with ensembles), drums, sfx voices, the stereo buses and the room, lane effects, the step clock, all MIDI out (notes, bends, expression, the clock) |
+| `firmware/src/makohai_master.c` | the end of the mix, after the room: a small room's first reflections, the fixed EQ, GLUE's compressor, the limiter |
 | `firmware/src/makohai_music.c` | harmony, scales and progressions, the eighteen styles, their generators, the lead's long arcs, density, the arc, your own patterns, the bar cache, mute fades |
 | `firmware/src/makohai_ui.c` | the screen (header, title, lanes, knobs), the groups and their settings, the panel, the LEDs, saving |
 | `firmware/src/platform.c` | Dinghy's wiring of the FM-1 platform |

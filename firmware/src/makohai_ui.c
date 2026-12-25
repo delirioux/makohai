@@ -1297,6 +1297,10 @@ static void s_notin(char *o) { if (notes_in_on) s_cat(o, "TO LANE"); }
 static void t_cco(int32_t d) { cc_out_on = d > 0; }
 static void v_cco(char *o) { s_cat(o, cc_out_on ? "ON" : "OFF"); }
 static void s_cco(char *o) { if (cc_out_on) s_cat(o, "SETTINGS"); }
+static const char *const GLN[3] = {"OFF", "SOFT", "FULL"};
+static void t_glue(int32_t d) { mkm_glue = (uint8_t)clampi(mkm_glue + (d > 0 ? 1 : -1), 0, 2); }
+static void v_glue(char *o) { s_cat(o, GLN[mkm_glue % 3u]); }
+static void s_glue(char *o) { if (mkm_glue) s_cat(o, "THE MIX"); }
 static const srow_t ROW_SETUP[] = {
     {"LOOK", -1, {{"PALETTE", t_pal, v_pal, 0}, {"SCREEN", t_scr, v_scr, 0}, {"LIGHTS", t_glow, v_glow, s_glow}, {"SCOPE", t_none, v_vis, 0, vis_scope}}},
     {"MIDI", -1, {{"LEAD", t_ch0, v_ch0, s_ch}, {"PAD", t_ch1, v_ch1, s_ch}, {"BASS", t_ch2, v_ch2, s_ch}, {"DRUMS", t_ch3, v_ch3, s_ch}}},
@@ -1307,6 +1311,7 @@ static const srow_t ROW_SETUP[] = {
     {"SYSTEM", -1, {{"STACK", t_none, v_stk, s_stk}, {"IRQ", t_none, v_irq, s_irq}, {"RAM", t_none, v_ram, s_free}, {"POOL", t_none, v_pool, s_free}}},
     {"AUDIO", -1, {{"WORST", t_isr, v_worst, s_msw}, {"AVERAGE", t_isr, v_avg, s_msw}, {"LOAD", t_isr, v_load, s_load}, {"RESET", t_isr, v_tr, s_tr}}},
     {"VOICES", -1, {{"NOW", t_isr, v_vnow, s_vof}, {"PEAK", t_isr, v_vpeak, s_vof}, {"LIMIT", t_vlim, v_vlim, s_vlim}, {"LOAD", t_isr, v_load, s_load}}},
+    {"MASTER", -1, {{"GLUE", t_glue, v_glue, s_glue}, {"STEREO", t_none, v_vis, 0, vis_stereo}, {"SPECTRUM", t_none, v_vis, 0, vis_spectrum}, {"LOAD", t_isr, v_load, s_load}}},
 };
 #define NROWS_OF(a) ((int32_t)(sizeof(a) / sizeof(a[0])))
 static int32_t nrows(int32_t g) { return g == G_PLAY ? NROWS_OF(ROW_PLAY) : g == G_SOUND ? NROWS_OF(ROW_SOUND) : g == G_TRK ? NROWS_OF(ROW_TRK) : NROWS_OF(ROW_SONG); }
@@ -1804,7 +1809,7 @@ static void state_get(save_t *P)                                /* everything in
     save_t S;
     int32_t l;
     memset(&S, 0, sizeof S);
-    S.ver = SAVE_VER; S.palette = (uint8_t)palette; S.screen = (uint8_t)screen_lvl; S.glow = (uint8_t)glow_on; S.back = (uint8_t)back_pic; S.backdim = (uint8_t)(back_dim | back_cyc << 6); S.vlimit = (uint8_t)voice_limit; S.pic[0] = (uint8_t)pick[0]; S.pic[1] = (uint8_t)pick[1]; S.pic[2] = (uint8_t)pick[2]; S.sync = (uint8_t)((clk_out_on ? 1u : 0u) | (clk_in_on ? 2u : 0u) | (notes_in_on ? 4u : 0u) | (cc_out_on ? 8u : 0u));   /* CYCLE in the top two bits */ S.energy = (int8_t)energy; S.space = (uint8_t)space; S.key = (uint8_t)key; S.scale = (uint8_t)scale_sel; S.prog = (uint8_t)prog_sel; S.bpc = (uint8_t)bpc; S.arc = (uint8_t)arc_on;
+    S.ver = SAVE_VER; S.palette = (uint8_t)palette; S.screen = (uint8_t)screen_lvl; S.glow = (uint8_t)glow_on; S.back = (uint8_t)back_pic; S.backdim = (uint8_t)(back_dim | back_cyc << 6); S.vlimit = (uint8_t)voice_limit; S.pic[0] = (uint8_t)pick[0]; S.pic[1] = (uint8_t)pick[1]; S.pic[2] = (uint8_t)pick[2]; S.sync = (uint8_t)((clk_out_on ? 1u : 0u) | (clk_in_on ? 2u : 0u) | (notes_in_on ? 4u : 0u) | (cc_out_on ? 8u : 0u) | (mkm_glue + 1u) << 4);   /* CYCLE in the top two bits */ S.energy = (int8_t)energy; S.space = (uint8_t)space; S.key = (uint8_t)key; S.scale = (uint8_t)scale_sel; S.prog = (uint8_t)prog_sel; S.bpc = (uint8_t)bpc; S.arc = (uint8_t)arc_on;
     S.build = (uint8_t)build_ph; S.peak = (uint8_t)peak_ph; S.autod = (uint8_t)auto_drop; S.target = (uint8_t)target; S.bpm = (uint8_t)seq_bpm;
     for (l = 0; l < (int32_t)NLANE; l++) {
         S.l[l].prof = ln[l].prof; S.l[l].lock = ln[l].lock; S.l[l].dens = ln[l].dens; S.l[l].oct = ln[l].oct; S.l[l].filt = (int8_t)fxu[l].filt;
@@ -1835,7 +1840,8 @@ static void state_put(const save_t *P, int setup)
     {
         if (setup) { palette = S.palette % 6u; screen_lvl = clampi(S.screen, 25, 100) / 25 * 25; glow_on = S.glow != 0; back_pic = S.back % (NPIC + 1); back_dim = S.backdim & 63 ? clampi(S.backdim & 63, 10, 60) : 30; back_cyc = S.backdim >> 6;
                     voice_limit = S.vlimit ? clampi(S.vlimit, 20, 100) : VOICE_LIMIT0; pick[0] = S.pic[0] % NPIC; pick[1] = S.pic[1] % NPIC; pick[2] = S.pic[2] % NPIC;
-                    clk_out_on = S.sync & 1u; clk_in_on = (S.sync >> 1) & 1u; notes_in_on = (S.sync >> 2) & 1u; cc_out_on = (S.sync >> 3) & 1u; }
+                    clk_out_on = S.sync & 1u; clk_in_on = (S.sync >> 1) & 1u; notes_in_on = (S.sync >> 2) & 1u; cc_out_on = (S.sync >> 3) & 1u;
+                    mkm_glue = (uint8_t)(S.sync >> 4 & 3u ? (S.sync >> 4 & 3u) - 1u : 1u); }   /* GLUE + 1 in bits 4, 5; 0, an older save: SOFT */
         energy = clampi(S.energy, -50, 50); space = clampi(S.space, 0, 100);
         set_key(S.key % 12u); scale_sel = S.scale < NSCALE ? S.scale : 0; prog_sel = S.prog <= NPROG ? S.prog : 0; bpc = clampi(S.bpc, 1, 4);
         { int32_t was = arc_on; arc_on = S.arc != 0; build_ph = clampi(S.build, 2, 16); if (arc_on && (setup || !was)) arc_restart(seq_playing ? cur_bar() + 1 : 0); } peak_ph = clampi(S.peak, 1, 8); auto_drop = S.autod != 0; target = S.target % NPROF; set_bpm(S.bpm);
@@ -2326,7 +2332,7 @@ static void defaults(void)
     set_key(2); set_bpm(125); scale_sel = 0; prog_sel = 0; bpc = 1; energy = 0; space = 35;
     arc_on = 0; build_ph = 6; peak_ph = 4; auto_drop = 1; target = PROF_START; blend = 0;
     palette = 0; screen_lvl = 100; glow_on = 1; back_pic = 1; back_dim = 30; back_cyc = 2; fm1_glow_all();   /* BACK on: CRYSTAL, the next every 8 bars */
-    voice_limit = VOICE_LIMIT0; pick[0] = 0; pick[1] = 1; pick[2] = 2; clk_out_on = clk_in_on = notes_in_on = cc_out_on = 1;
+    voice_limit = VOICE_LIMIT0; pick[0] = 0; pick[1] = 1; pick[2] = 2; clk_out_on = clk_in_on = notes_in_on = cc_out_on = 1; mkm_glue = 1;
     if (seq_playing) invalidate_from(cur_bar()); else form_arm();
     area_dirty = 1;
 }

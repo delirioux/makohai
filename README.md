@@ -24,7 +24,7 @@ SETUP's BACK puts one behind the whole screen, cycling every few bars if you lik
 
 <p align="center"><img src="docs/screens/main.png" width="320" alt="Makohai's screen: the VOLUME setting, all six lanes of notes scrolling past a fixed play line, and the four knobs' values for lead, pad, bass and drums"></p>
 
-> **Status: 1.4.** It runs on the FM-1. A voice budget keeps the sound in time however much plays (SETUP, VOICES);
+> **Status: 1.6.** It runs on the FM-1. A voice budget keeps the sound in time however much plays (SETUP, VOICES);
 > if the sound ever turns to crackles, SETUP's AUDIO and VOICES rows show what the FM-1 was doing.
 > Install it over the official firmware and keep the USB rescue in mind (below).
 

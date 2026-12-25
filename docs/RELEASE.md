@@ -1,3 +1,11 @@
+Makohai 1.6: the mix finished.
+
+- A real limiter at the end: loud moments are turned down cleanly for a moment instead of bent by a soft clip.
+- A small stereo room round the whole mix, ahead of the reverb (SPACE sets how much, 0 none), a little less boxy in the
+  low-mids and more open on top.
+- GLUE, a compressor over the mix: SETUP's new MASTER row, KNOB 1: SOFT, FULL or OFF. SAVE keeps it.
+- Your saved setup, patterns and sets stay as they are.
+
 Makohai 1.5.2: storing a set while the music plays wrote one byte past the end of its message; it no longer does.
 
 Makohai 1.5.1: faster knobs.

@@ -74,6 +74,7 @@ Makohai is (its version) and the **CPU**: how much of its time the sound takes, 
 | SYSTEM | stack: free, of 23 K (the least it has had free since power-on) | the interrupts' stack: the same, of 7 K | RAM free | the pool free (the big buffers) |
 | AUDIO | the audio interrupt's worst time, µs | its average over the last half second | the worst as a share of the 5805 µs it has | any knob here starts the worst again |
 | VOICES | what sounds now, in units of the voice budget | the most so far (any knob but LIMIT starts it again) | LIMIT: the budget, 20..100 (80) | LOAD, as on AUDIO |
+| MASTER | GLUE: a compressor over the whole mix, SOFT (the default), FULL or OFF; SAVE keeps it | the stereo picture | the spectrum | LOAD, as on AUDIO |
 
 The pictures fill the knobs SETUP has no use for. **SCOPE** draws the output's wave, held still on a rising zero,
 with the waves before it going back into the screen. **LANES** is a level per lane, as lit blocks. **STEREO** is a
