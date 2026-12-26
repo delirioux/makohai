@@ -1620,7 +1620,9 @@ static void draw_title(int force)
     if (!force && h == title_hash) return;
     title_hash = h;
     cs_begin(TITLE_Y, TITLE_H, C_BG);
-    if (toast_on) { fill(0, TITLE_Y + 4, 240, 26, C_FOOT); textc(120, TITLE_Y + 12, toast_s, C_WHITE, 1); }
+    if (toast_on) { fill(0, TITLE_Y + 4, 240, 26, C_FOOT);
+        if (tw(toast_s, 1) <= 236) textc(120, TITLE_Y + 12, toast_s, C_WHITE, 1);
+        else text7(120 - tw7(toast_s) / 2, TITLE_Y + 12, toast_s, C_WHITE); }   /* (31..34 characters: closer together) */
     else {
         text(4, TITLE_Y + 8, name, C_CREAM, 2);
         for (i = 0; i < n; i++) fill(236 - (n - i) * 7 + 2, TITLE_Y + 6, 5, 5, i == (setup_on ? setup_row : rowi[grp]) ? head_col() : RGBC(0x2d4040));

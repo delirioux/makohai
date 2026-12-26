@@ -1,3 +1,5 @@
+Makohai 1.6.1: the longest messages no longer run off the screen's sides.
+
 Makohai 1.6: the mix finished.
 
 - A real limiter at the end: loud moments are turned down cleanly for a moment instead of bent by a soft clip.
