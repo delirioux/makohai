@@ -40,6 +40,20 @@ static void ldr_record_clear(void);
 static int ldr_flash_known(void);
 static void ldr_progress(uint32_t done, uint32_t total);
 
+#ifndef LDR_BUSY_HOOK
+#define LDR_BUSY_HOOK() ((void)0)                    /* each 64 bytes of a CRC (loader.c: the lights) */
+#endif
+static uint32_t ldr_crc16(const uint8_t *p, uint32_t n, uint32_t c)   /* ota_crc16 over a long buffer */
+{
+    uint32_t k;
+    for (; n; p += k, n -= k) {
+        k = n > 64u ? 64u : n;
+        c = ota_crc16(p, k, c);
+        LDR_BUSY_HOOK();
+    }
+    return c;
+}
+
 /* SFC cipher: per 32-byte block, key ^ (block offset >> 2) */
 static void ldr_sfc(uint8_t *p, uint32_t n, uint32_t base_off, uint32_t key)
 {
@@ -128,14 +142,14 @@ static int ldr_pass(void)
     for (s = 0; s < LDR_APP_LO; s += 512u) {
         if (ota_read(fl_off + s, sec, 512))
             return -7;
-        crc = ota_crc16(sec, 512, crc);
+        crc = ldr_crc16(sec, 512, crc);
     }
     /* 3. app area, sector by sector */
     for (s = LDR_APP_LO; s < LDR_APP_HI; s += 0x1000u) {
         for (k = 0; k < 0x1000u; k += 512u)
             if (ota_read(fl_off + s + k, sec + k, 512))
                 return -7;
-        crc = ota_crc16(sec, 0x1000u, crc);
+        crc = ldr_crc16(sec, 0x1000u, crc);
         if (ldr_fread(s, cur, 0x1000u))
             return -8;
         if (!ota_memeq(sec, cur, 0x1000u)) {
@@ -161,7 +175,7 @@ static int ldr_pass(void)
         n = fl_size - s < 512u ? fl_size - s : 512u;
         if (ota_read(fl_off + s, sec, n))
             return -7;
-        crc = ota_crc16(sec, n, crc);
+        crc = ldr_crc16(sec, n, crc);
     }
     /* 4. finish: the whole package arrived as it was built, the host confirms, the record goes,
      *    the SPL boots the app */
