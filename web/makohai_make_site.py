@@ -57,6 +57,9 @@ def cheat(out):
 
 
 def main(pkg, version, out):
+    test = " dev-" in version                        # a build from dev: said so on the start page
+    test_note = ('<p style="color:#ff8c64">A test build from the dev branch: not yet released. The release is on '
+                 '<a href="../">the main page</a>.</p>' if test else "")
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
@@ -110,6 +113,8 @@ def main(pkg, version, out):
         shutil.copytree(emu, dst)
         try_link = '<a class="b" href="try/">Try it in the browser</a>'
 
+    if not test and (out / "dev" / "index.html").exists():
+        try_link += '<br><a href="dev/">The test build from the dev branch</a>'
     (out / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Makohai</title><link rel="icon" href="makohai-logo.png">
@@ -131,7 +136,7 @@ def main(pkg, version, out):
 <img src="makohai-logo.png" alt="Makohai">
 <h1>MAKOHAI</h1>
 <p>Generative tracker grooves for the M-VAVE FM-1. Six lanes in the style of early-90s PC tracker music, on FM:
-queue a style, blend it in, call the drop, or write your own parts.</p>
+queue a style, blend it in, call the drop, or write your own parts.</p>{test_note}
 <a class="b" href="install/">Install on the FM-1</a>{try_link}
 <small>Makohai {version} · GPL-3.0 · <a href="https://github.com/delirioux/makohai">Source</a> ·
 <a href="https://github.com/delirioux/makohai/blob/main/docs/MANUAL.md">Manual</a><br>

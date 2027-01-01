@@ -148,6 +148,8 @@ line (once: `pip3 install mido python-rtmidi`):
 python3 tools/fm1_install.py makohai-1.4.fwsc
 ```
 
+Test builds: the newest from `dev` installs from [delirioux.github.io/makohai/dev](https://delirioux.github.io/makohai/dev/).
+
 Install over M-VAVE's official firmware. If anything goes wrong: hold **OCT-** while switching on for the USB rescue,
 where the installers still reach the FM-1. Installing firmware is at your own risk.
 
