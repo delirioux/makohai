@@ -1,3 +1,6 @@
+Makohai 1.6.2: the FM-1 shows how an install goes: UPDATING with a bar and a percentage, and the keys light up from left to right
+along with it, in place of a black screen. If the cable drops it says USB LOST, and at the end DONE.
+
 Makohai 1.6.1: the longest messages no longer run off the screen's sides.
 
 Makohai 1.6: the mix finished.
