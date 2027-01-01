@@ -192,6 +192,7 @@ under 5.8 ms. SEL + SAVE shows the interrupt's worst time in the header.
 
 GPL-3.0-only. Makohai is built on [Dinghy](https://github.com/zvenson/dinghy) (zvenson), which carries the platform of
 [Felucca](https://github.com/hugelton/Felucca) (Leo Kuroshita, Hügelton Instruments) as
-[SLOOP](https://github.com/isod89/sloop-fm1) (isod89) has it. Details in [LICENSING.md](LICENSING.md).
+[SLOOP](https://github.com/isod89/sloop-fm1) (isod89) has it. The update loader's screen by Charles Vestal and Henri David, its key lights by KarolGralewski (felucca-bsp).
+Everything, with its licence: [CREDITS.md](CREDITS.md) and [LICENSING.md](LICENSING.md).
 
 "M-VAVE" and "FM-1" belong to their owners. Makohai is not made or endorsed by them.
